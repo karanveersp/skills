@@ -4,14 +4,14 @@
 
 **Integration-style**: Test through real interfaces, not mocks of internal parts.
 
-```typescript
-// GOOD: Tests observable behavior
-test("user can checkout with valid cart", async () => {
-  const cart = createCart();
-  cart.add(product);
-  const result = await checkout(cart, paymentMethod);
-  expect(result.status).toBe("confirmed");
-});
+```fsharp
+[<Fact>]
+let ``user can checkout with valid cart`` () =
+  let cart = createCart()
+  cart.Add product
+  let result = checkout cart paymentMethod
+  
+  result.status |> should equal "confirmed"
 ```
 
 Characteristics:
@@ -26,36 +26,42 @@ Characteristics:
 
 **Implementation-detail tests**: Coupled to internal structure.
 
-```typescript
-// BAD: Tests implementation details
-test("checkout calls paymentService.process", async () => {
-  const mockPayment = jest.mock(paymentService);
-  await checkout(cart, payment);
-  expect(mockPayment.process).toHaveBeenCalledWith(cart.total);
-});
+```fsharp
+// BAD: Tests implementation details via mocking
+[<Fact>]
+let ``checkout calls payment service`` () =
+  let mockPayment = Mock<IPaymentService>()
+  let svc = mockPayment.Object
+  
+  checkout cart svc |> ignore
+  
+  mockPayment.Verify (fun m -> m.Process It.IsAny<decimal>) 
+    |> should equal (Times.Once())
 ```
 
 Red flags:
 
 - Mocking internal collaborators
-- Testing private methods
+- Testing private functions
 - Asserting on call counts/order
 - Test breaks when refactoring without behavior change
 - Test name describes HOW not WHAT
 - Verifying through external means instead of interface
 
-```typescript
-// BAD: Bypasses interface to verify
-test("createUser saves to database", async () => {
-  await createUser({ name: "Alice" });
-  const row = await db.query("SELECT * FROM users WHERE name = ?", ["Alice"]);
-  expect(row).toBeDefined();
-});
+```fsharp
+// BAD: Bypasses interface to verify by querying database directly
+[<Fact>]
+let ``createUser saves to database`` () =
+  createUser { name = "Alice" } |> ignore
+  
+  let row = query<User> "SELECT * FROM users WHERE name = ?" ["Alice"]
+  row |> should not' (equal None)
 
 // GOOD: Verifies through interface
-test("createUser makes user retrievable", async () => {
-  const user = await createUser({ name: "Alice" });
-  const retrieved = await getUser(user.id);
-  expect(retrieved.name).toBe("Alice");
-});
+[<Fact>]
+let ``createUser makes user retrievable`` () =
+  let user = createUser { name = "Alice" }
+  let retrieved = getUser user.id
+  
+  retrieved.name |> should equal "Alice"
 ```
