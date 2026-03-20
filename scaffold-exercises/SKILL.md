@@ -3,14 +3,14 @@ name: scaffold-exercises
 description: Create exercise directory structures with sections, problems, solutions, and explainers that pass linting. Use when user wants to scaffold exercises, create exercise stubs, or set up a new course section.
 ---
 
-# Scaffold Exercises
+# Scaffold Exercises for F#
 
-Create exercise directory structures that pass `pnpm ai-hero-cli internal lint`, then commit with `git commit`.
+Create exercise directory structures with problem, solution, and explainer variants, organized with F# files.
 
 ## Directory naming
 
-- **Sections**: `XX-section-name/` inside `exercises/` (e.g., `01-retrieval-skill-building`)
-- **Exercises**: `XX.YY-exercise-name/` inside a section (e.g., `01.03-retrieval-with-bm25`)
+- **Sections**: `XX-section-name/` inside `exercises/` (e.g., `01-functional-fundamentals`)
+- **Exercises**: `XX.YY-exercise-name/` inside a section (e.g., `01.03-pattern-matching`)
 - Section number = `XX`, exercise number = `XX.YY`
 - Names are dash-case (lowercase, hyphens)
 
@@ -31,6 +31,11 @@ Each subfolder (`problem/`, `solution/`, `explainer/`) needs a `readme.md` that:
 - Is **not empty** (must have real content, even a single title line works)
 - Has no broken links
 
+For F# exercises, include a main script file:
+
+- `.fsx` (F# script file, recommended for interactive exercises)
+- `.fs` (F# compiled file, for project-based exercises)
+
 When stubbing, create a minimal readme with a title and a description:
 
 ```md
@@ -39,28 +44,24 @@ When stubbing, create a minimal readme with a title and a description:
 Description here
 ```
 
-If the subfolder has code, it also needs a `main.ts` (>1 line). But for stubs, a readme-only exercise is fine.
+Pair each readme with an `.fsx` or `.fs` file (>1 line of code).
 
 ## Workflow
 
 1. **Parse the plan** - extract section names, exercise names, and variant types
 2. **Create directories** - `mkdir -p` for each path
 3. **Create stub readmes** - one `readme.md` per variant folder with a title
-4. **Run lint** - `pnpm ai-hero-cli internal lint` to validate
-5. **Fix any errors** - iterate until lint passes
+4. **Create stub scripts** - one `.fsx` or `.fs` per variant folder
+5. **Validate** - ensure structure is consistent
 
-## Lint rules summary
+## Validation rules
 
-The linter (`pnpm ai-hero-cli internal lint`) checks:
-
-- Each exercise has subfolders (`problem/`, `solution/`, `explainer/`)
-- At least one of `problem/`, `explainer/`, or `explainer.1/` exists
-- `readme.md` exists and is non-empty in the primary subfolder
-- No `.gitkeep` files
-- No `speaker-notes.md` files
+- Each exercise has subfolders (`problem/`, `solution/`, or `explainer/`)
+- At least one of `problem/`, `solution/`, or `explainer/` exists per exercise
+- `readme.md` exists and is non-empty in each subfolder
+- `.fsx` or `.fs` file exists and is non-empty in each subfolder
 - No broken links in readmes
-- No `pnpm run exercise` commands in readmes
-- `main.ts` required per subfolder unless it's readme-only
+- Files follow F# naming conventions (lowercase with hyphens in directory names)
 
 ## Moving/renaming exercises
 
@@ -68,12 +69,12 @@ When renumbering or moving exercises:
 
 1. Use `git mv` (not `mv`) to rename directories - preserves git history
 2. Update the numeric prefix to maintain order
-3. Re-run lint after moves
+3. Validate structure after moves
 
 Example:
 
 ```bash
-git mv exercises/01-retrieval/01.03-embeddings exercises/01-retrieval/01.04-embeddings
+git mv exercises/01-fundamentals/01.03-recursion exercises/01-fundamentals/01.04-recursion
 ```
 
 ## Example: stubbing from a plan
@@ -81,26 +82,35 @@ git mv exercises/01-retrieval/01.03-embeddings exercises/01-retrieval/01.04-embe
 Given a plan like:
 
 ```
-Section 05: Memory Skill Building
-- 05.01 Introduction to Memory
-- 05.02 Short-term Memory (explainer + problem + solution)
-- 05.03 Long-term Memory
+Section 02: List Processing
+- 02.01 Introduction to Lists
+- 02.02 Mapping and Filtering (explainer + problem + solution)
+- 02.03 Folding Lists
 ```
 
 Create:
 
 ```bash
-mkdir -p exercises/05-memory-skill-building/05.01-introduction-to-memory/explainer
-mkdir -p exercises/05-memory-skill-building/05.02-short-term-memory/{explainer,problem,solution}
-mkdir -p exercises/05-memory-skill-building/05.03-long-term-memory/explainer
+mkdir -p exercises/02-list-processing/02.01-introduction-to-lists/explainer
+mkdir -p exercises/02-list-processing/02.02-mapping-and-filtering/{explainer,problem,solution}
+mkdir -p exercises/02-list-processing/02.03-folding-lists/explainer
 ```
 
-Then create readme stubs:
+Then create readme and script stubs:
 
 ```
-exercises/05-memory-skill-building/05.01-introduction-to-memory/explainer/readme.md -> "# Introduction to Memory"
-exercises/05-memory-skill-building/05.02-short-term-memory/explainer/readme.md -> "# Short-term Memory"
-exercises/05-memory-skill-building/05.02-short-term-memory/problem/readme.md -> "# Short-term Memory"
-exercises/05-memory-skill-building/05.02-short-term-memory/solution/readme.md -> "# Short-term Memory"
-exercises/05-memory-skill-building/05.03-long-term-memory/explainer/readme.md -> "# Long-term Memory"
+exercises/02-list-processing/02.01-introduction-to-lists/explainer/readme.md -> "# Introduction to Lists"
+exercises/02-list-processing/02.01-introduction-to-lists/explainer/example.fsx -> "// List introduction example"
+
+exercises/02-list-processing/02.02-mapping-and-filtering/explainer/readme.md -> "# Mapping and Filtering"
+exercises/02-list-processing/02.02-mapping-and-filtering/explainer/example.fsx -> "// Mapping and filtering examples"
+
+exercises/02-list-processing/02.02-mapping-and-filtering/problem/readme.md -> "# Map and Filter Problem"
+exercises/02-list-processing/02.02-mapping-and-filtering/problem/exercises.fsx -> "// TODO: implement the filtering function"
+
+exercises/02-list-processing/02.02-mapping-and-filtering/solution/readme.md -> "# Map and Filter Solution"
+exercises/02-list-processing/02.02-mapping-and-filtering/solution/exercises.fsx -> "let filter predicate list = // ..."
+
+exercises/02-list-processing/02.03-folding-lists/explainer/readme.md -> "# Folding Lists"
+exercises/02-list-processing/02.03-folding-lists/explainer/example.fsx -> "// Fold examples"
 ```
